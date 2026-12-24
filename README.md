@@ -1,4 +1,10 @@
-# steamshim
+# steamshim - LAST JUBILEE
+
+This is a minor modification of steamshim so that it compiles correctly on Windows. (Idk, I had issues. If the normal steamshim works for you, just stick to that)
+
+
+
+## steamshim
 
 ## What is this?
 
