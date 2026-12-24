@@ -1,0 +1,44 @@
+For Windows
+
+
+
+----------Installing libs for EasyRPG and CMAKE---------------
+
+# 1. Get vcpkg and the dependencies (this can take a while)
+git clone https://github.com/microsoft/vcpkg.git C:\vcpkg
+C:\vcpkg\bootstrap-vcpkg.bat
+C:\vcpkg\vcpkg install --recurse --triplet x64-windows-static --host-triplet x64-windows-static sdl3 "libpng[core]" zlib "pixman[core]" fmt "expat[core]" icu inih "freetype[core,zlib]" "harfbuzz[core,freetype]" "mpg123[core]" "libvorbis[core]" "opusfile[core]" "libsndfile[core]" "speexdsp[core]" "libxmp[core]" nlohmann-json
+
+# 2. Configure
+cd <Location of Player folder>
+cmake --preset windows-x64-vs2026-release -B build "-DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake" -DPLAYER_BUILD_LIBLCF=ON
+
+# 3. Compile
+cmake --build build --config Release --parallel
+
+
+
+
+----------Compiling steamshim_parent--------------------
+
+cl steamshim_parent.cpp /I sdk\public /Fe:steamshim.exe ^
+  sdk\redistributable_bin\win64\steam_api64.lib user32.lib
+
+(Use Steam SDK 1.60 or lower)
+
+NOTES: steamshim-windows.patch was applied to steamshim_parent.cpp and steamshim_child.c. The latter file along with steamshim_child.h are in src in Player
+If for whatever reason you need to apply the patch again:
+git apply --ignore-whitespace steamshim-windows.patch
+git diff --stat
+
+
+
+
+
+
+
+
+
+
+
+

@@ -2,6 +2,8 @@
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN 1
 #include <windows.h>
+#include <stdio.h>
+#include <string.h>
 typedef HANDLE PipeType;
 #define NULLPIPE NULL
 typedef unsigned __int8 uint8;
@@ -69,9 +71,9 @@ static void closePipe(PipeType fd)
 static char *getEnvVar(const char *key, char *buf, const size_t _buflen)
 {
     const DWORD buflen = (DWORD) _buflen;
-    const DWORD rc = GetEnvironmentVariableA(key, val, buflen);
+    const DWORD rc = GetEnvironmentVariableA(key, buf, buflen);
     /* rc doesn't count null char, hence "<". */
-    return ((rc > 0) && (rc < buflen)) ? NULL : buf;
+    return ((rc > 0) && (rc < buflen)) ? buf : NULL;
 } /* getEnvVar */
 
 #else
@@ -185,7 +187,9 @@ int STEAMSHIM_init(void)
         return 0;
     } /* if */
 
+#ifndef _WIN32
     signal(SIGPIPE, SIG_IGN);
+#endif
 
     dbgpipe("Child init success!\n");
     return 1;
@@ -205,7 +209,9 @@ void STEAMSHIM_deinit(void)
 
     GPipeRead = GPipeWrite = NULLPIPE;
 
+#ifndef _WIN32
     signal(SIGPIPE, SIG_DFL);
+#endif
 } /* STEAMSHIM_deinit */
 
 static inline int isAlive(void)

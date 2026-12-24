@@ -1,4 +1,4 @@
-#define GAME_LAUNCH_NAME "testapp"
+#define GAME_LAUNCH_NAME "Player"
 #ifndef GAME_LAUNCH_NAME
 #error Please define your game exe name.
 #endif
@@ -6,6 +6,8 @@
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN 1
 #include <windows.h>
+#include <stdio.h>
+#include <string.h>
 typedef PROCESS_INFORMATION ProcessType;
 typedef HANDLE PipeType;
 #define NULLPIPE NULL
@@ -100,11 +102,14 @@ static bool setEnvVar(const char *key, const char *val)
     return (SetEnvironmentVariableA(key, val) != 0);
 } // setEnvVar
 
-static bool launchChild(ProcessType *pid);
+static bool launchChild(ProcessType *pid)
 {
-    return (CreateProcessW(TEXT(".\\") TEXT(GAME_LAUNCH_NAME) TEXT(".exe"),
-                           GetCommandLineW(), NULL, NULL, TRUE, 0, NULL,
-                           NULL, NULL, pid) != 0);
+    STARTUPINFOA si;
+    memset(&si, 0, sizeof (si));
+    si.cb = sizeof (si);
+    return (CreateProcessA(".\\" GAME_LAUNCH_NAME ".exe",
+                           GetCommandLineA(), NULL, NULL, TRUE, 0, NULL,
+                           NULL, &si, pid) != 0);
 } // launchChild
 
 static int closeProcess(ProcessType *pid)
